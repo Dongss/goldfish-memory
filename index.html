@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- 这条策略禁止页面向任何地方发送数据（connect-src 'none'），也禁止加载任何第三方资源。 -->
+  <!-- This policy stops the page from sending data anywhere (connect-src 'none') and from loading any third-party resource. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#F3F8F5">
-  <title>金鱼记事本：只记得 7 秒的草稿纸</title>
-  <meta name="description" content="停止输入 7 秒后自动清空的草稿纸。不上传，不保存，断网也能用。">
+  <title>Goldfish Pad: a scratchpad that forgets after 7 seconds</title>
+  <meta name="description" content="A scratchpad that clears itself 7 seconds after you stop typing. Nothing is uploaded or saved, and it works offline.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script src="i18n.js" defer></script>
@@ -18,19 +18,19 @@
 <body>
   <div class="page">
     <header class="top">
-      <p class="wordmark" data-i18n="wordmark">金鱼记事本</p>
-      <span class="lang"><select id="lang" aria-label="语言" autocomplete="off"></select></span>
+      <p class="wordmark" data-i18n="wordmark">Goldfish Pad</p>
+      <span class="lang"><select id="lang" aria-label="Language" autocomplete="off"></select></span>
     </header>
 
     <main>
-      <h1 class="headline" id="headline">只记得 7 秒的草稿纸</h1>
-      <p class="lede" data-i18n="lede">停止输入后开始倒计时，到时间自动清空。内容只留在这个页面里，不上传，不保存，断网也能用。</p>
+      <h1 class="headline" id="headline">A scratchpad that forgets after 7 seconds</h1>
+      <p class="lede" data-i18n="lede">A countdown starts when you stop typing, then the text clears itself. Your text stays on this page. Nothing is uploaded or saved, and it works offline.</p>
 
       <div class="memory" role="radiogroup" aria-labelledby="memory-label">
-        <span class="memory-label" id="memory-label" data-i18n="memoryLabel">保留时间</span>
-        <label class="pill"><input type="radio" name="span" value="7" checked><span data-span="0">7 秒</span></label>
-        <label class="pill"><input type="radio" name="span" value="30"><span data-span="1">30 秒</span></label>
-        <label class="pill"><input type="radio" name="span" value="120"><span data-span="2">2 分钟</span></label>
+        <span class="memory-label" id="memory-label" data-i18n="memoryLabel">Keep for</span>
+        <label class="pill"><input type="radio" name="span" value="7" checked><span data-span="0">7 seconds</span></label>
+        <label class="pill"><input type="radio" name="span" value="30"><span data-span="1">30 seconds</span></label>
+        <label class="pill"><input type="radio" name="span" value="120"><span data-span="2">2 minutes</span></label>
       </div>
 
       <div class="tank is-empty" id="tank">
@@ -39,8 +39,8 @@
           <path class="wave-line" d="M0 8 Q10 2 20 8 T40 8 T60 8 T80 8 T100 8 T120 8 T140 8 T160 8 T180 8 T200 8 T220 8 T240 8 T260 8 T280 8 T300 8 T320 8 T340 8 T360 8 T380 8 T400 8 T420 8 T440 8 T460 8 T480 8"/>
         </svg>
         <div class="tank-clip">
-          <p class="hint" aria-hidden="true" data-i18n="placeholder">在这里输入</p>
-          <textarea class="pad" id="pad" aria-label="草稿纸，停止输入后内容会被清空"
+          <p class="hint" aria-hidden="true" data-i18n="placeholder">Type here</p>
+          <textarea class="pad" id="pad" aria-label="Scratchpad. It is cleared after you stop typing."
             autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
             data-gramm="false" data-lpignore="true"></textarea>
           <div class="mirror" id="mirror" aria-hidden="true"></div>
@@ -68,17 +68,17 @@
       <div class="under">
         <p class="status" id="status"></p>
         <div class="actions">
-          <button class="btn btn-solid" id="copy" type="button" disabled>复制</button>
-          <button class="btn btn-quiet" id="forget" type="button" disabled>立即清空</button>
+          <button class="btn btn-solid" id="copy" type="button" disabled>Copy</button>
+          <button class="btn btn-quiet" id="forget" type="button" disabled>Clear now</button>
         </div>
       </div>
 
-      <noscript><p class="noscript">需要启用 JavaScript。JavaScript is required.</p></noscript>
+      <noscript><p class="noscript">JavaScript is required.</p></noscript>
     </main>
 
     <footer class="foot">
-      <p data-i18n="fontCredit">字体：霞鹜文楷（SIL OFL 1.1）</p>
-      <a href="https://github.com/Dongss/goldfish-memory" rel="noopener noreferrer" data-i18n="source">源码</a>
+      <p data-i18n="fontCredit">Font: LXGW WenKai (SIL OFL 1.1)</p>
+      <a href="https://github.com/Dongss/goldfish-memory" rel="noopener noreferrer" data-i18n="source">Source</a>
     </footer>
   </div>
 

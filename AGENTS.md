@@ -11,7 +11,7 @@ It is published with GitHub Pages from the root of the `main` branch at <https:/
 ## Files
 
 ```
-index.html            page structure and the default (Simplified Chinese) strings
+index.html            page structure and the default (English) strings
 style.css             styles
 i18n.js               interface strings for every language
 app.js                countdown, goldfish animation, language switching
@@ -38,8 +38,8 @@ The page promises that text never leaves it and never persists. Do not weaken an
 
 ## Interface text
 
-- All strings live in `i18n.js`. `index.html` repeats the Simplified Chinese ones so the page reads correctly before the script runs. Change both together.
-- Every language block must have exactly the same keys as `zh`.
+- All strings live in `i18n.js`. `index.html` repeats the English ones. That is what link previews, search engines and browsers without JavaScript see; the script then switches to the browser's language. Change both together.
+- Every language block must have exactly the same keys as `en`.
 - Tone: plain and functional. Say what a control does or what state the page is in. Do not personify the goldfish, and do not add jokes, slogans or clever asides.
 - In Latin-script languages use the straight apostrophe `'`. The curly one is full-width in this font.
 - To add a language, copy an existing block and use the lowercase primary language subtag as its key. It appears in the menu automatically. Browser language detection is `detectLang` in `app.js`; Chinese variants are handled there as a special case.
