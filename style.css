@@ -1,0 +1,580 @@
+/* 金鱼记事本 Goldfish Pad */
+
+@font-face {
+  font-family: "WenKai Pad";
+  src: url("fonts/wenkai-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "WenKai Pad";
+  src: url("fonts/wenkai-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --paper: #f3f8f5;
+  --ink: #0c3b43;
+  --ink-soft: rgba(12, 59, 67, 0.68);
+  --ink-faint: rgba(12, 59, 67, 0.4);
+  --water-top: #d6eee8;
+  --water-deep: #bbe1da;
+  --fish: #f47b20;
+  --fin: #fbb040;
+  --belly: #ffd9a3;
+
+  --kai: "WenKai Pad", "LXGW WenKai", "Kaiti SC", STKaiti, KaiTi, "Noto Serif CJK SC", serif;
+  --plain: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Hiragino Sans", "Yu Gothic UI", "Apple SD Gothic Neo", "Malgun Gothic",
+    "Noto Sans CJK SC", system-ui, sans-serif;
+
+  --pad-x: 28px;
+  --pad-top: 30px;
+  --pad-bottom: 104px;
+  --fish-w: 104px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--kai);
+  font-size: 1.125rem;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page {
+  max-width: 47rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 3rem;
+}
+
+/* ---------- 顶部 ---------- */
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.wordmark {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.125rem;
+}
+
+.lang {
+  position: relative;
+  flex: none;
+}
+
+.lang::after {
+  content: "";
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -5px;
+  border-right: 1.5px solid var(--ink-soft);
+  border-bottom: 1.5px solid var(--ink-soft);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.lang select {
+  appearance: none;
+  -webkit-appearance: none;
+  field-sizing: content;
+  margin: 0;
+  padding: 0.2rem 1.25rem 0.2rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--ink-soft);
+  border-radius: 0;
+  background: none;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.lang select:hover {
+  color: var(--ink);
+}
+
+.lang select:focus-visible {
+  outline: 3px solid var(--fish);
+  outline-offset: 4px;
+}
+
+/* ---------- 标题 ---------- */
+
+.headline {
+  margin: 3.5rem 0 0;
+  font-weight: 700;
+  font-size: clamp(2.125rem, 6.4vw, 3.5rem);
+  line-height: 1.16;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+  word-break: auto-phrase; /* 日语标题按词组换行 */
+}
+
+.lede {
+  margin: 1.125rem 0 0;
+  max-width: 34em;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+/* ---------- 记性 ---------- */
+
+.memory {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 2.5rem;
+}
+
+.memory-label {
+  margin-right: 0.5rem;
+}
+
+.pill {
+  position: relative;
+  cursor: pointer;
+}
+
+.pill input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.pill span {
+  display: block;
+  padding: 0.2rem 0.95rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  font-size: 1rem;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+
+.pill input:checked + span {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.pill input:focus-visible + span {
+  outline: 3px solid var(--fish);
+  outline-offset: 3px;
+}
+
+/* ---------- 鱼缸 ---------- */
+
+.tank {
+  position: relative;
+  height: clamp(270px, 46vh, 430px);
+  margin-top: 1.75rem;
+  border: 2px solid var(--ink-faint);
+  border-top: 0;
+  border-radius: 0 0 26px 26px;
+  background: linear-gradient(var(--water-top), var(--water-deep));
+  transition: border-color 0.2s;
+}
+
+.tank:focus-within {
+  border-color: var(--ink);
+}
+
+.wave {
+  position: absolute;
+  left: -2px;
+  top: -8px;
+  width: calc(100% + 4px);
+  height: 16px;
+  overflow: visible;
+}
+
+.wave-fill {
+  fill: var(--water-top);
+}
+
+.wave-line {
+  fill: none;
+  stroke: var(--ink-faint);
+  stroke-width: 2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  transition: stroke 0.2s;
+}
+
+.tank:focus-within .wave-line {
+  stroke: var(--ink);
+}
+
+.tank-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 0 0 24px 24px;
+}
+
+.pad,
+.mirror {
+  margin: 0;
+  padding: var(--pad-top) var(--pad-x) var(--pad-bottom);
+  border: 0;
+  font-family: var(--plain);
+  font-size: 1.125rem;
+  line-height: 1.75;
+  letter-spacing: 0;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  tab-size: 4;
+}
+
+.pad {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  resize: none;
+  background: transparent;
+  color: var(--ink);
+  caret-color: var(--fish);
+  outline: 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-faint) transparent;
+}
+
+.pad::selection {
+  background: rgba(244, 123, 32, 0.3);
+}
+
+.mirror {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.hint {
+  position: absolute;
+  left: var(--pad-x);
+  right: var(--pad-x);
+  top: calc(var(--pad-top) - 0.3rem);
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.5;
+  color: var(--ink-faint);
+  pointer-events: none;
+  display: none;
+}
+
+.tank.is-empty .hint {
+  display: block;
+}
+
+/* ---------- 金鱼 ---------- */
+
+.swim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.fish {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--fish-w);
+  will-change: transform;
+}
+
+.fish-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  transition: transform 0.22s ease-out;
+}
+
+.fish.left .fish-svg {
+  transform: scaleX(-1);
+}
+
+.fish-svg .body {
+  fill: var(--fish);
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.fish-svg .fin {
+  fill: var(--fin);
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.fish-svg .pectoral {
+  stroke-width: 1.5;
+}
+
+.fish-svg .belly {
+  fill: var(--belly);
+}
+
+.fish-svg .ray,
+.fish-svg .gill {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  opacity: 0.4;
+}
+
+.fish-svg .eye {
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.fish-svg .pupil,
+.fish-svg .mouth {
+  fill: var(--ink);
+}
+
+.fish-svg .tail {
+  transform-box: view-box;
+  transform-origin: 40px 43px;
+  animation: wag 0.95s ease-in-out infinite alternate;
+}
+
+.fish-svg .mouth {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.08s;
+}
+
+.fish.chomp .mouth {
+  transform: scale(2.3);
+}
+
+.fish.busy .tail {
+  animation-duration: 0.28s;
+}
+
+@keyframes wag {
+  from {
+    transform: scaleX(1) rotate(-4deg);
+  }
+  to {
+    transform: scaleX(0.8) rotate(5deg);
+  }
+}
+
+.bubble {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border: 1.5px solid var(--ink-soft);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  animation: rise 1.1s ease-out forwards;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0.95;
+    translate: 0 0;
+  }
+  to {
+    opacity: 0;
+    translate: var(--dx, 0) -74px;
+  }
+}
+
+/* ---------- 鱼缸下方 ---------- */
+
+.under {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.125rem;
+}
+
+.status {
+  margin: 0;
+  min-height: 1.7em;
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+
+.btn {
+  appearance: none;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.6;
+  cursor: pointer;
+}
+
+.btn-solid {
+  padding: 0.5rem 1.3rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.btn-solid:hover:not(:disabled) {
+  background: #082c33;
+}
+
+.btn-quiet {
+  padding: 0.5rem 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.btn:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--fish);
+  outline-offset: 3px;
+  border-radius: 999px;
+}
+
+.noscript {
+  margin: 1.5rem 0 0;
+}
+
+/* ---------- 页脚 ---------- */
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  margin-top: 5rem;
+  padding-top: 1.125rem;
+  border-top: 1.5px solid var(--ink-faint);
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+
+.foot p {
+  margin: 0;
+}
+
+.foot a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.foot a:hover {
+  color: var(--ink);
+}
+
+.foot a:focus-visible {
+  outline: 3px solid var(--fish);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- 小屏 ---------- */
+
+@media (max-width: 640px) {
+  :root {
+    --pad-x: 20px;
+    --pad-top: 24px;
+    --pad-bottom: 88px;
+    --fish-w: 84px;
+  }
+
+  .page {
+    padding: 1.125rem 1.125rem 2.5rem;
+  }
+
+  .headline {
+    margin-top: 2.5rem;
+  }
+
+  .memory {
+    margin-top: 2rem;
+  }
+
+  .memory-label {
+    flex-basis: 100%;
+  }
+
+  .hint {
+    font-size: 1.3125rem;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fish-svg .tail {
+    animation: none;
+  }
+
+  .fish-svg,
+  .fish-svg .mouth,
+  .tank,
+  .wave-line {
+    transition: none;
+  }
+}

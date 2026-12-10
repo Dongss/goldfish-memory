@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 这条策略禁止页面向任何地方发送数据（connect-src 'none'），也禁止加载任何第三方资源。 -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#F3F8F5">
+  <title>金鱼记事本：只记得 7 秒的草稿纸</title>
+  <meta name="description" content="停止输入 7 秒后自动清空的草稿纸。不上传，不保存，断网也能用。">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="i18n.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="page">
+    <header class="top">
+      <p class="wordmark" data-i18n="wordmark">金鱼记事本</p>
+      <span class="lang"><select id="lang" aria-label="语言" autocomplete="off"></select></span>
+    </header>
+
+    <main>
+      <h1 class="headline" id="headline">只记得 7 秒的草稿纸</h1>
+      <p class="lede" data-i18n="lede">停止输入后开始倒计时，到时间自动清空。内容只留在这个页面里，不上传，不保存，断网也能用。</p>
+
+      <div class="memory" role="radiogroup" aria-labelledby="memory-label">
+        <span class="memory-label" id="memory-label" data-i18n="memoryLabel">保留时间</span>
+        <label class="pill"><input type="radio" name="span" value="7" checked><span data-span="0">7 秒</span></label>
+        <label class="pill"><input type="radio" name="span" value="30"><span data-span="1">30 秒</span></label>
+        <label class="pill"><input type="radio" name="span" value="120"><span data-span="2">2 分钟</span></label>
+      </div>
+
+      <div class="tank is-empty" id="tank">
+        <svg class="wave" viewBox="0 0 480 16" preserveAspectRatio="none" aria-hidden="true">
+          <path class="wave-fill" d="M0 8 Q10 2 20 8 T40 8 T60 8 T80 8 T100 8 T120 8 T140 8 T160 8 T180 8 T200 8 T220 8 T240 8 T260 8 T280 8 T300 8 T320 8 T340 8 T360 8 T380 8 T400 8 T420 8 T440 8 T460 8 T480 8 V16 H0 Z"/>
+          <path class="wave-line" d="M0 8 Q10 2 20 8 T40 8 T60 8 T80 8 T100 8 T120 8 T140 8 T160 8 T180 8 T200 8 T220 8 T240 8 T260 8 T280 8 T300 8 T320 8 T340 8 T360 8 T380 8 T400 8 T420 8 T440 8 T460 8 T480 8"/>
+        </svg>
+        <div class="tank-clip">
+          <p class="hint" aria-hidden="true" data-i18n="placeholder">在这里输入</p>
+          <textarea class="pad" id="pad" aria-label="草稿纸，停止输入后内容会被清空"
+            autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+            data-gramm="false" data-lpignore="true"></textarea>
+          <div class="mirror" id="mirror" aria-hidden="true"></div>
+          <div class="swim" id="swim" aria-hidden="true">
+            <div class="fish" id="fish">
+              <svg class="fish-svg" viewBox="0 0 120 84" focusable="false">
+                <g class="tail">
+                  <path class="fin" d="M40 42 C30 30 18 12 5 8 C9 22 11 33 17 42 C11 51 8 63 5 77 C18 72 30 55 40 44 Z"/>
+                  <path class="ray" d="M36 42 L18 42 M34 38 C26 30 18 21 11 16 M34 47 C26 54 18 63 11 69"/>
+                </g>
+                <path class="fin" d="M54 22 C57 9 74 4 86 19 Z"/>
+                <path class="body" d="M113 43 C110 27 90 17 66 19 C48 21 37 31 35 42 C37 54 49 64 67 65 C91 66 110 58 113 43 Z"/>
+                <path class="belly" d="M106 51 C98 59 82 63 67 62 C55 61 45 56 40 49 C52 55 68 57 82 56 C92 55 100 54 106 51 Z"/>
+                <path class="fin pectoral" d="M82 50 C78 60 70 67 61 65 C63 57 70 51 82 50 Z"/>
+                <path class="gill" d="M92 30 C88 36 88 46 92 52"/>
+                <circle class="eye" cx="101" cy="36" r="4.6"/>
+                <circle class="pupil" cx="102" cy="36" r="2.1"/>
+                <ellipse class="mouth" cx="112.5" cy="44.5" rx="1.5" ry="2.1"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="under">
+        <p class="status" id="status"></p>
+        <div class="actions">
+          <button class="btn btn-solid" id="copy" type="button" disabled>复制</button>
+          <button class="btn btn-quiet" id="forget" type="button" disabled>立即清空</button>
+        </div>
+      </div>
+
+      <noscript><p class="noscript">需要启用 JavaScript。JavaScript is required.</p></noscript>
+    </main>
+
+    <footer class="foot">
+      <p data-i18n="fontCredit">字体：霞鹜文楷（SIL OFL 1.1）</p>
+      <a href="https://github.com/Dongss/goldfish-memory" rel="noopener noreferrer" data-i18n="source">源码</a>
+    </footer>
+  </div>
+
+  <p class="sr-only" id="announce" role="status"></p>
+</body>
+</html>
