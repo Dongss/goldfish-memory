@@ -21,7 +21,11 @@
   const announceEl = $('announce');
   const copyBtn = $('copy');
   const forgetBtn = $('forget');
-  const langSelect = $('lang');
+  const langRoot = $('lang');
+  const langButton = $('lang-button');
+  const langList = $('lang-list');
+  const langLabel = $('lang-label');
+  const langCurrent = $('lang-current');
   const headlineEl = $('headline');
   const radios = Array.from(document.querySelectorAll('input[name="span"]'));
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -51,6 +55,19 @@
   let flash = null; // { key, until }
   let copyFlash = null; // { key, until }
 
+  // 语言菜单的选项，顺序就是 i18n.js 里的书写顺序
+  const langOptions = Object.keys(I18N).map((code) => {
+    const option = document.createElement('li');
+    option.id = `lang-option-${code}`;
+    option.setAttribute('role', 'option');
+    option.setAttribute('aria-selected', 'false');
+    option.dataset.lang = code;
+    option.lang = I18N[code].htmlLang;
+    option.textContent = I18N[code].name;
+    langList.appendChild(option);
+    return option;
+  });
+
   const now = () => performance.now();
   const t = () => I18N[lang];
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -69,8 +86,12 @@
       el.textContent = d.spans[Number(el.dataset.span)];
     });
     pad.setAttribute('aria-label', d.padLabel);
-    langSelect.value = lang;
-    langSelect.setAttribute('aria-label', d.langLabel);
+    langLabel.textContent = d.langLabel;
+    langCurrent.textContent = d.name;
+    langCurrent.lang = d.htmlLang;
+    langOptions.forEach((option) => {
+      option.setAttribute('aria-selected', String(option.dataset.lang === lang));
+    });
     forgetBtn.textContent = d.forget;
     render();
   }
@@ -368,17 +389,111 @@
   copyBtn.addEventListener('click', copyText);
   forgetBtn.addEventListener('click', startEating);
 
-  Object.keys(I18N).forEach((code) => {
-    const option = document.createElement('option');
-    option.value = code;
-    option.lang = I18N[code].htmlLang;
-    option.textContent = I18N[code].name;
-    langSelect.appendChild(option);
-  });
-  langSelect.addEventListener('change', () => {
-    if (!I18N[langSelect.value]) return;
-    lang = langSelect.value;
+  /* ---------- 语言菜单 ---------- */
+
+  // 不用系统自带的 <select>：它在 macOS 上会把当前选中项对齐到按钮位置，
+  // 每次展开的方向都不一样。这里自己画，永远从按钮下方按固定顺序展开。
+  let langActive = 0;
+
+  function setLangActive(index, reveal) {
+    langActive = (index + langOptions.length) % langOptions.length;
+    langOptions.forEach((option, i) => option.classList.toggle('is-active', i === langActive));
+    langList.setAttribute('aria-activedescendant', langOptions[langActive].id);
+    if (reveal) langOptions[langActive].scrollIntoView({ block: 'nearest' });
+  }
+
+  function openLangMenu() {
+    langList.hidden = false;
+    langButton.setAttribute('aria-expanded', 'true');
+    // 按钮靠左时（窄屏换行后），菜单改为左对齐，免得伸出屏幕
+    langRoot.classList.remove('align-left');
+    if (langList.getBoundingClientRect().left < 8) langRoot.classList.add('align-left');
+    // 用按钮下方的全部空间，尽量一屏放下所有语言；展开时总是从第一项开始
+    const room = window.innerHeight - langButton.getBoundingClientRect().bottom - 20;
+    langList.style.maxHeight = `${Math.max(200, room)}px`;
+    langList.scrollTop = 0;
+    setLangActive(Math.max(0, langOptions.findIndex((option) => option.dataset.lang === lang)), false);
+    langList.focus({ preventScroll: true });
+  }
+
+  function closeLangMenu(returnFocus) {
+    if (langList.hidden) return;
+    langList.hidden = true;
+    langButton.setAttribute('aria-expanded', 'false');
+    langList.removeAttribute('aria-activedescendant');
+    if (returnFocus) langButton.focus({ preventScroll: true });
+  }
+
+  function chooseLang(code) {
+    closeLangMenu(true);
+    if (!I18N[code] || code === lang) return;
+    lang = code;
     applyLang();
+  }
+
+  // Safari 点按钮时不会把焦点给按钮，菜单会先因为失焦而收起；
+  // 所以在按下的那一刻记住菜单是不是开着，免得一收一开
+  let langWasOpen = false;
+  langButton.addEventListener('pointerdown', () => {
+    langWasOpen = !langList.hidden;
+  });
+  langButton.addEventListener('click', (event) => {
+    const wasOpen = event.detail === 0 ? !langList.hidden : langWasOpen;
+    if (wasOpen) closeLangMenu(true);
+    else openLangMenu();
+  });
+
+  langButton.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      openLangMenu();
+    }
+  });
+
+  langList.addEventListener('click', (event) => {
+    const option = event.target.closest('[role="option"]');
+    if (option) chooseLang(option.dataset.lang);
+  });
+
+  langList.addEventListener('mousemove', (event) => {
+    const option = event.target.closest('[role="option"]');
+    const index = langOptions.indexOf(option);
+    if (index >= 0 && index !== langActive) setLangActive(index, false);
+  });
+
+  langList.addEventListener('keydown', (event) => {
+    const key = event.key;
+    if (key === 'ArrowDown') setLangActive(langActive + 1, true);
+    else if (key === 'ArrowUp') setLangActive(langActive - 1, true);
+    else if (key === 'Home') setLangActive(0, true);
+    else if (key === 'End') setLangActive(langOptions.length - 1, true);
+    else if (key === 'Enter' || key === ' ') chooseLang(langOptions[langActive].dataset.lang);
+    else if (key === 'Escape') closeLangMenu(true);
+    else if (key === 'Tab') {
+      closeLangMenu(false);
+      return;
+    } else if (key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      // 按字母跳到以它开头的语言
+      const letter = key.toLocaleLowerCase();
+      for (let step = 1; step <= langOptions.length; step += 1) {
+        const index = (langActive + step) % langOptions.length;
+        if (langOptions[index].textContent.toLocaleLowerCase().startsWith(letter)) {
+          setLangActive(index, true);
+          break;
+        }
+      }
+    } else {
+      return;
+    }
+    event.preventDefault();
+  });
+
+  // 点到菜单外面，或者焦点离开，就收起
+  document.addEventListener('pointerdown', (event) => {
+    if (!langRoot.contains(event.target)) closeLangMenu(false);
+  });
+  langRoot.addEventListener('focusout', (event) => {
+    if (!langRoot.contains(event.relatedTarget)) closeLangMenu(false);
   });
 
   radios.forEach((radio, index) => {

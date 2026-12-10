@@ -43,6 +43,7 @@ The page promises that text never leaves it and never persists. Do not weaken an
 - Tone: plain and functional. Say what a control does or what state the page is in. Do not personify the goldfish, and do not add jokes, slogans or clever asides.
 - In Latin-script languages use the straight apostrophe `'`. The curly one is full-width in this font.
 - To add a language, copy an existing block and use the lowercase primary language subtag as its key. It appears in the menu automatically.
+- The language menu is a custom listbox (a button plus `role="listbox"`), not a native `<select>`, so it always opens below the button in the same order on every platform. Keep it usable from the keyboard.
 - The menu lists languages in the order of the blocks in `i18n.js`: English first, then Latin-script languages alphabetically by their own name, then other scripts. Browser language detection is `detectLang` in `app.js`; Chinese variants are handled there as a special case.
 - Translations other than Simplified Chinese were machine-made and have not been reviewed by native speakers.
 

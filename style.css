@@ -86,24 +86,9 @@ body {
   flex: none;
 }
 
-.lang::after {
-  content: "";
-  position: absolute;
-  right: 2px;
-  top: 50%;
-  width: 6px;
-  height: 6px;
-  margin-top: -5px;
-  border-right: 1.5px solid var(--ink-soft);
-  border-bottom: 1.5px solid var(--ink-soft);
-  transform: rotate(45deg);
-  pointer-events: none;
-}
-
-.lang select {
+.lang-button {
+  position: relative;
   appearance: none;
-  -webkit-appearance: none;
-  field-sizing: content;
   margin: 0;
   padding: 0.2rem 1.25rem 0.2rem 0;
   border: 0;
@@ -115,15 +100,84 @@ body {
   line-height: 1.5;
   color: var(--ink-soft);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.lang select:hover {
+.lang-button::after {
+  content: "";
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -5px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.lang-button:hover,
+.lang-button[aria-expanded="true"] {
   color: var(--ink);
 }
 
-.lang select:focus-visible {
+.lang-button:focus-visible {
   outline: 3px solid var(--fish);
   outline-offset: 4px;
+}
+
+.lang-list {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 8px);
+  right: 0;
+  max-height: min(70vh, 34rem);
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 0 12px 28px rgba(12, 59, 67, 0.14);
+  outline: 0;
+}
+
+.lang-list[hidden] {
+  display: none;
+}
+
+.lang.align-left .lang-list {
+  right: auto;
+  left: 0;
+}
+
+.lang-list li {
+  position: relative;
+  padding: 0.3rem 1rem 0.3rem 2rem;
+  border-radius: 8px;
+  font-size: 1rem;
+  line-height: 1.5;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.lang-list li.is-active {
+  background: var(--water-top);
+}
+
+/* 当前语言前面的对勾 */
+.lang-list li[aria-selected="true"]::before {
+  content: "";
+  position: absolute;
+  left: 0.8rem;
+  top: 50%;
+  width: 5px;
+  height: 10px;
+  margin-top: -7px;
+  border-right: 1.5px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+  transform: rotate(45deg);
 }
 
 /* ---------- 标题 ---------- */

@@ -19,7 +19,13 @@
   <div class="page">
     <header class="top">
       <p class="wordmark" data-i18n="wordmark">Goldfish Pad</p>
-      <span class="lang"><select id="lang" aria-label="Language" autocomplete="off"></select></span>
+      <div class="lang" id="lang">
+        <button class="lang-button" id="lang-button" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="lang-list">
+          <span class="sr-only" id="lang-label">Language</span>
+          <span id="lang-current">English</span>
+        </button>
+        <ul class="lang-list" id="lang-list" role="listbox" tabindex="-1" aria-labelledby="lang-label" hidden></ul>
+      </div>
     </header>
 
     <main>
